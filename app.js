@@ -5,9 +5,24 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 var session = require('express-session');
+var session_opt = {
+  store: new pgSession({
+    conString: process.env.POSTGRES_PRISMA_URL,
+    createTableIfMissing: true
+  }),
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    maxAge: 1000 * 60 * 60
+  }
+};
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
+
 
 var app = express();
 
@@ -19,12 +34,22 @@ app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
+
 var session_opt = {
+  store: new pgSession({
+    conString: process.env.POSTGRES_PRISMA_URL,
+    createTableIfMissing: true
+  }),
   secret: process.env.SESSION_SECRET,
   resave: false,
-  saveUninitialized: true,
-  cookie: { httpOnly: true, sameSite: 'lax', maxAge: 1000 * 60 * 60 }
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    maxAge: 1000 * 60 * 60
+  }
 };
+
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(session(session_opt));
 app.use(function(req, res, next) {
