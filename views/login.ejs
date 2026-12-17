@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ログイン | 3Q Q&A</title>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+  </head>
+  <body>
+    <main class="detail-page">
+      <p><a href="/">← 質問一覧へ戻る</a></p>
+      <h1>ログイン</h1>
+      <% if (error) { %><p class="error-message"><%= error %></p><% } %>
+      <form action="/users/login" method="POST">
+        <label for="username">ユーザー名:</label>
+        <input id="username" name="username" required>
+        <label for="password">パスワード:</label>
+        <input id="password" type="password" name="password" required>
+        <button type="submit">ログイン</button>
+      </form>
+      <p><a href="/users/register">新規登録はこちら</a></p>
+    </main>
+  </body>
+</html>

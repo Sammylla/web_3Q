@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FAQ site</title>
+    <link rel="stylesheet" href="/stylesheets/style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <h1>3Q Q&A</h1>
+        <% if (username) { %>
+          <span><%= username %> さんでログイン中</span>
+          <form action="/users/logout" method="POST"><button type="submit">ログアウト</button></form>
+        <% } else { %>
+          <a href="/users/register">新規登録</a>
+          <a href="/users/login">ログイン</a>
+        <% } %>
+        <form class="search-form" action="/search" method="POST">
+          <label for="keyword">キーワード検索:</label>
+          <input id="keyword" type="search" name="keyword" value="<%= typeof keyword !== 'undefined' ? keyword : '' %>" />
+          <label for="category-filter">カテゴリ:</label>
+          <select id="category-filter" name="category">
+            <option value="">すべて</option>
+            <option value="CLASS">授業</option>
+            <option value="EXTRACURRICULAR">課外活動</option>
+            <option value="OTHER">その他</option>
+          </select>
+          <button type="submit">検索</button>
+        </form>
+      </header>
+
+      <section class="new-post">
+        <h2>質問する</h2>
+        <form action="/create-question" method="POST">
+          <label for="title">タイトル:</label>
+          <input id="title" type="text" name="title" required />
+
+          <label for="author">質問者名:</label>
+          <textarea id="author" name="author" rows="3" required></textarea>
+
+          <label for="content">内容:</label>
+          <textarea id="content" name="content" rows="3" required></textarea>
+
+          <fieldset class="category-options">
+            <legend>カテゴリ:</legend>
+            <label><input type="radio" name="category" value="CLASS" required /> 授業</label>
+            <label><input type="radio" name="category" value="EXTRACURRICULAR" /> 課外活動</label>
+            <label><input type="radio" name="category" value="OTHER" /> その他</label>
+          </fieldset>
+
+          <button class="submit-button" type="submit">追加</button>
+        </form>
+      </section>
+
+      <section class="posts" aria-label="質問一覧">
+        <% if (questions.length > 0) { %>
+          <% questions.forEach(function(question) { %>
+            <article class="post-card">
+              <h2><a href="/detail?id=<%= question.id %>"><%= question.title %></a></h2>
+              <p>カテゴリ: <%= question.category %></p>
+              <p>質問者: <%= question.author %></p>
+              <p>投稿日: <%= new Date(question.createdAt).toLocaleString('ja-JP') %></p>
+              <p class="post-content"><%= question.content %></p>
+            </article>
+          <% }) %>
+        <% } else { %>
+          <p class="empty-state">質問はまだありません。</p>
+        <% } %>
+      </section>
+    </main>
+  </body>
+</html>

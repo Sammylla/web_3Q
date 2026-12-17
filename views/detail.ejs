@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= question.title %> | 3Q Q&A</title>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+  </head>
+  <body>
+    <main class="detail-page">
+      <p><a href="/">← 質問一覧へ戻る</a></p>
+
+      <article class="question-detail">
+        <p class="category"><%= question.category %><% if (question.isSolved) { %> · 解決済み<% } else { %> · 未解決<% } %></p>
+        <h1><%= question.title %></h1>
+        <p class="meta"><%= question.author %> · <%= new Date(question.createdAt).toLocaleString('ja-JP') %></p>
+        <div class="question-content"><%= question.content %></div>
+        <% if (userId && question.authorId === userId) { %>
+          <p><a href="/edit-question?id=<%= question.id %>">質問を編集</a></p>
+          <form action="/delete-question" method="POST" onsubmit="return confirm('この質問と回答を削除しますか？')">
+            <input type="hidden" name="id" value="<%= question.id %>">
+            <button type="submit">質問を削除</button>
+          </form>
+        <% } %>
+      </article>
+
+      <section class="answer-section">
+        <h2>回答 <span>(<%= answers.length %>)</span></h2>
+        <% if (answers.length === 0) { %>
+          <p class="empty-message">まだ回答はありません。</p>
+        <% } else { %>
+          <% answers.forEach(function(answer) { %>
+            <article class="answer-card">
+              <p class="meta"><%= answer.author %> · <%= new Date(answer.createdAt).toLocaleString('ja-JP') %></p>
+              <div class="answer-content"><%= answer.content %></div>
+              <% if (userId && answer.authorId === userId) { %>
+                <form action="/delete-answer" method="POST" onsubmit="return confirm('この回答を削除しますか？')">
+                  <input type="hidden" name="id" value="<%= answer.id %>">
+                  <button type="submit">回答を削除</button>
+                </form>
+              <% } %>
+            </article>
+          <% }); %>
+        <% } %>
+      </section>
+
+      <section class="answer-form-section">
+        <h2>回答を投稿する</h2>
+        <form action="/create-answer" method="POST">
+          <input type="hidden" name="questionId" value="<%= question.id %>">
+
+          <label for="answer-author">回答者名:</label>
+          <input id="answer-author" type="text" name="author" required>
+
+          <label for="answer-content">回答内容:</label>
+          <textarea id="answer-content" name="content" rows="4" required></textarea>
+
+          <button type="submit">回答を投稿</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

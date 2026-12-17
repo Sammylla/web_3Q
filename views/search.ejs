@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>検索結果 | FAQ site</title>
+    <link rel="stylesheet" href="/stylesheets/style.css" />
+  </head>
+  <body>
+    <main class="page search-page">
+      <header class="search-header">
+        <h1>検索結果</h1>
+        <form class="search-form" action="/search" method="POST">
+          <label for="keyword">キーワード:</label>
+          <input id="keyword" type="search" name="keyword" value="<%= keyword %>" />
+          <label for="category-filter">カテゴリ:</label>
+          <select id="category-filter" name="category">
+            <option value="" <%= category === '' ? 'selected' : '' %>>すべて</option>
+            <option value="CLASS" <%= category === 'CLASS' ? 'selected' : '' %>>授業</option>
+            <option value="EXTRACURRICULAR" <%= category === 'EXTRACURRICULAR' ? 'selected' : '' %>>課外活動</option>
+            <option value="OTHER" <%= category === 'OTHER' ? 'selected' : '' %>>その他</option>
+          </select>
+          <button type="submit">検索</button>
+        </form>
+        <% if (keyword) { %><p>キーワード: <%= keyword %></p><% } %>
+        <% if (category) { %><p>カテゴリ: <%= category %></p><% } %>
+      </header>
+
+      <section class="posts" aria-label="検索結果一覧">
+        <% if (questions.length > 0) { %>
+          <% questions.forEach(function(question) { %>
+            <article class="post-card">
+              <h2><a href="/detail?id=<%= question.id %>"><%= question.title %></a></h2>
+              <p>カテゴリ: <%= question.category %></p>
+              <p>質問者: <%= question.author %></p>
+              <p>投稿日: <%= new Date(question.createdAt).toLocaleString('ja-JP') %></p>
+              <p class="post-content"><%= question.content %></p>
+            </article>
+          <% }) %>
+        <% } else { %>
+          <p class="empty-state">該当する質問がありません</p>
+        <% } %>
+      </section>
+
+      <a class="back-button" href="/">戻る</a>
+    </main>
+  </body>
+</html>
