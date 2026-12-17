@@ -5,20 +5,7 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 var session = require('express-session');
-var session_opt = {
-  store: new pgSession({
-    conString: process.env.POSTGRES_PRISMA_URL,
-    createTableIfMissing: true
-  }),
-  secret: process.env.SESSION_SECRET,
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    httpOnly: true,
-    sameSite: 'lax',
-    maxAge: 1000 * 60 * 60
-  }
-};
+var pgSession = require('connect-pg-simple')(session);
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
