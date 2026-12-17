@@ -12,6 +12,7 @@
         <h1>3Q Q&A</h1>
         <% if (username) { %>
           <span><%= username %> さんでログイン中</span>
+          <a href="/notifications">通知</a>
           <form action="/users/logout" method="POST"><button type="submit">ログアウト</button></form>
         <% } else { %>
           <a href="/users/register">新規登録</a>
@@ -26,6 +27,17 @@
             <option value="CLASS">授業</option>
             <option value="EXTRACURRICULAR">課外活動</option>
             <option value="OTHER">その他</option>
+          </select>
+          <label for="solved-filter">解決状態:</label>
+          <select id="solved-filter" name="solved">
+            <option value="">すべて</option>
+            <option value="false">未解決</option>
+            <option value="true">解決済み</option>
+          </select>
+          <label for="sort-order">並べ替え:</label>
+          <select id="sort-order" name="sort">
+            <option value="newest">新しい順</option>
+            <option value="answerCount">回答数が多い順</option>
           </select>
           <button type="submit">検索</button>
         </form>
@@ -59,6 +71,7 @@
           <% questions.forEach(function(question) { %>
             <article class="post-card">
               <h2><a href="/detail?id=<%= question.id %>"><%= question.title %></a></h2>
+              <p><%= question.isSolved ? '解決済み' : '未解決' %></p>
               <p>カテゴリ: <%= question.category %></p>
               <p>質問者: <%= question.author %></p>
               <p>投稿日: <%= new Date(question.createdAt).toLocaleString('ja-JP') %></p>

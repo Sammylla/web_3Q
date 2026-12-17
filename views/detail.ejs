@@ -8,7 +8,7 @@
   </head>
   <body>
     <main class="detail-page">
-      <p><a href="/">← 質問一覧へ戻る</a></p>
+      <p><a href="/">← 質問一覧へ戻る</a> <% if (userId) { %><a href="/notifications">通知</a><% } %></p>
 
       <article class="question-detail">
         <p class="category"><%= question.category %><% if (question.isSolved) { %> · 解決済み<% } else { %> · 未解決<% } %></p>
@@ -17,6 +17,10 @@
         <div class="question-content"><%= question.content %></div>
         <% if (userId && question.authorId === userId) { %>
           <p><a href="/edit-question?id=<%= question.id %>">質問を編集</a></p>
+          <form action="/toggle-solved" method="POST">
+            <input type="hidden" name="id" value="<%= question.id %>">
+            <button type="submit"><%= question.isSolved ? '未解決に戻す' : '解決済みにする' %></button>
+          </form>
           <form action="/delete-question" method="POST" onsubmit="return confirm('この質問と回答を削除しますか？')">
             <input type="hidden" name="id" value="<%= question.id %>">
             <button type="submit">質問を削除</button>
@@ -32,7 +36,25 @@
           <% answers.forEach(function(answer) { %>
             <article class="answer-card">
               <p class="meta"><%= answer.author %> · <%= new Date(answer.createdAt).toLocaleString('ja-JP') %></p>
+              <% if (answer.isBest) { %>
+                <p class="best-answer-label">ベストアンサー</p>
+              <% } %>
               <div class="answer-content"><%= answer.content %></div>
+              <p>いいね: <%= answer.likeCount %></p>
+              <% if (userId) { %>
+                <form action="/toggle-like" method="POST">
+                  <input type="hidden" name="answerId" value="<%= answer.id %>">
+                  <button type="submit"><%= answer.likedByUser ? 'いいねを取り消す' : 'いいね' %></button>
+                </form>
+              <% } else { %>
+                <p><a href="/users/login">ログインしていいね</a></p>
+              <% } %>
+              <% if (userId && question.authorId === userId && !answer.isBest) { %>
+                <form action="/select-best-answer" method="POST">
+                  <input type="hidden" name="answerId" value="<%= answer.id %>">
+                  <button type="submit">ベストアンサーに選ぶ</button>
+                </form>
+              <% } %>
               <% if (userId && answer.authorId === userId) { %>
                 <form action="/delete-answer" method="POST" onsubmit="return confirm('この回答を削除しますか？')">
                   <input type="hidden" name="id" value="<%= answer.id %>">

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>通知 | 3Q Q&A</title>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+  </head>
+  <body>
+    <main class="detail-page">
+      <p><a href="/">質問一覧へ戻る</a></p>
+      <h1>通知</h1>
+      <% if (notifications.length === 0) { %>
+        <p>通知はありません。</p>
+      <% } else { %>
+        <% notifications.forEach(function(notification) { %>
+          <article class="answer-card">
+            <p><%= notification.isRead ? '既読' : '未読' %> · <%= new Date(notification.createdAt).toLocaleString('ja-JP') %></p>
+            <p><a href="/detail?id=<%= notification.questionId %>">あなたの質問に新しい回答が投稿されました</a></p>
+            <form action="/toggle-notification" method="POST">
+              <input type="hidden" name="id" value="<%= notification.id %>">
+              <button type="submit"><%= notification.isRead ? '未読にする' : '既読にする' %></button>
+            </form>
+          </article>
+        <% }); %>
+      <% } %>
+    </main>
+  </body>
+</html>

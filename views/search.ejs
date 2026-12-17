@@ -10,6 +10,7 @@
     <main class="page search-page">
       <header class="search-header">
         <h1>検索結果</h1>
+        <% if (userId) { %><p><a href="/notifications">通知</a></p><% } %>
         <form class="search-form" action="/search" method="POST">
           <label for="keyword">キーワード:</label>
           <input id="keyword" type="search" name="keyword" value="<%= keyword %>" />
@@ -20,10 +21,24 @@
             <option value="EXTRACURRICULAR" <%= category === 'EXTRACURRICULAR' ? 'selected' : '' %>>課外活動</option>
             <option value="OTHER" <%= category === 'OTHER' ? 'selected' : '' %>>その他</option>
           </select>
+          <label for="solved-filter">解決状態:</label>
+          <select id="solved-filter" name="solved">
+            <option value="" <%= solved === '' ? 'selected' : '' %>>すべて</option>
+            <option value="false" <%= solved === 'false' ? 'selected' : '' %>>未解決</option>
+            <option value="true" <%= solved === 'true' ? 'selected' : '' %>>解決済み</option>
+          </select>
+          <label for="sort-order">並べ替え:</label>
+          <select id="sort-order" name="sort">
+            <option value="newest" <%= sort === 'newest' ? 'selected' : '' %>>新しい順</option>
+            <option value="answerCount" <%= sort === 'answerCount' ? 'selected' : '' %>>回答数が多い順</option>
+          </select>
           <button type="submit">検索</button>
         </form>
         <% if (keyword) { %><p>キーワード: <%= keyword %></p><% } %>
         <% if (category) { %><p>カテゴリ: <%= category %></p><% } %>
+        <% if (solved === 'false') { %><p>解決状態: 未解決</p><% } %>
+        <% if (solved === 'true') { %><p>解決状態: 解決済み</p><% } %>
+        <% if (sort === 'answerCount') { %><p>並べ替え: 回答数が多い順</p><% } %>
       </header>
 
       <section class="posts" aria-label="検索結果一覧">
@@ -31,6 +46,7 @@
           <% questions.forEach(function(question) { %>
             <article class="post-card">
               <h2><a href="/detail?id=<%= question.id %>"><%= question.title %></a></h2>
+              <p><%= question.isSolved ? '解決済み' : '未解決' %></p>
               <p>カテゴリ: <%= question.category %></p>
               <p>質問者: <%= question.author %></p>
               <p>投稿日: <%= new Date(question.createdAt).toLocaleString('ja-JP') %></p>

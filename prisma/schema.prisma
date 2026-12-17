@@ -7,10 +7,10 @@
 generator client {
   provider = "prisma-client-js"
 }
-
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("POSTGRES_PRISMA_URL")
+  directUrl = env("POSTGRES_URL_NON_POOLING")
 }
 
 enum Category {
@@ -39,6 +39,7 @@ model Answer {
   content String
   questionId Int
   authorId Int?
+  isBest Boolean @default(false)
 }
 
 model User {
@@ -46,4 +47,21 @@ model User {
   username     String @unique
   passwordHash String
   createdAt    DateTime @default(now())
+}
+
+model Like {
+  id       Int @id @default(autoincrement())
+  userId   Int
+  answerId Int
+
+  @@unique([userId, answerId])
+}
+
+model Notification {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  questionId Int
+  answerId   Int
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
 }
